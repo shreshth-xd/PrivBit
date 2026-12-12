@@ -1,5 +1,6 @@
 from uuid import UUID
 from qdrant_client.models import PointStruct
+from rq import Retry
 
 from sqlalchemy.orm import Session as DBSession
 
@@ -15,7 +16,7 @@ from qdrant_client.models import PointIdsList
 
 from app.core.queue import job_queue
 from app.jobs.capture_jobs import process_new_capture
-from app.core.job_config import JOB_FAILURE_TTL, JOB_RESULT_TTL
+from app.core.job_config import JOB_FAILURE_TTL, JOB_RESULT_TTL, MAX_ATTEMPTS
 
 
 
@@ -39,6 +40,7 @@ def create_capture(db: DBSession, user: User, content: str) -> Capture:
         str(user.id),
         result_ttl=JOB_RESULT_TTL,
         failure_ttl=JOB_FAILURE_TTL,
+        retry=Retry(max=MAX_ATTEMPTS - 1),
     )
 
     return capture

@@ -23,6 +23,10 @@ def _publish_status(capture_id: str, status: str) -> None:
     redis_conn.publish(f"capture:{capture_id}:events", json.dumps({"status": status}))
 
 
+class CaptureRetry(Exception):
+    """Raised so RQ re-runs the job; capture stays 'processing'."""
+
+
 def _finish_failed(db, capture_id: str) -> None:
     db.rollback()
     capture = db.query(Capture).filter(Capture.id == UUID(capture_id)).first()
@@ -37,12 +41,16 @@ def _finish_failed(db, capture_id: str) -> None:
         capture.status = "processing"
         db.add(capture)
         db.commit()
+        raise CaptureRetry(
+            f"capture {capture_id} attempt {capture.processing_attempts}/{MAX_ATTEMPTS}, retrying"
+        )
 
 
 def process_new_capture(capture_id: str, user_id: str, content: str | None = None) -> None:
     del content
     lock_key = f"lock:capture:{capture_id}"
     if not redis_conn.set(lock_key, "1", nx=True, ex=JOB_LOCK_TTL_SECONDS):
+        log.warning("process_new_capture: lock %s already held, skipping", lock_key)
         return
 
     db = SessionLocal()
@@ -50,6 +58,10 @@ def process_new_capture(capture_id: str, user_id: str, content: str | None = Non
         user = db.query(User).filter(User.id == UUID(user_id)).first()
         capture = db.query(Capture).filter(Capture.id == UUID(capture_id)).first()
         if user is None or capture is None:
+            log.warning(
+                "process_new_capture: aborting, user_found=%s capture_found=%s capture=%s",
+                user is not None, capture is not None, capture_id,
+            )
             return
 
         capture.processing_attempts += 1
@@ -131,6 +143,8 @@ def process_new_capture(capture_id: str, user_id: str, content: str | None = Non
         db.add(capture)
         db.commit()
         _publish_status(capture_id, "ready")
+    except CaptureRetry:
+        raise
     except Exception:
         log.exception("Unexpected capture processing failure for capture %s", capture_id)
         _finish_failed(db, capture_id)

@@ -16,7 +16,7 @@ _GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
 if not _GEMINI_API_KEY:
     raise RuntimeError("GEMINI_API_KEY environment variable is not set")
 
-_client = genai.Client(api_key=_GEMINI_API_KEY)
+_client = genai.Client(api_key=_GEMINI_API_KEY, http_options=types.HttpOptions(timeout=20_000))
 
 EMBEDDING_MODEL = os.getenv("GEMINI_EMBEDDING_MODEL")
 if not EMBEDDING_MODEL:
