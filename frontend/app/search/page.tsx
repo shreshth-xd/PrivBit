@@ -48,7 +48,7 @@ export default function SearchPage() {
               aria-label="Search your captures"
               value={searchQuery}
               onChange={(event) => setSearchQuery(event.target.value)}
-              className="h-14 w-full rounded-xl border border-8a9bb0 bg-card pl-14 pr-28 text-base text-ink outline-none placeholder:text-5b6b80 focus:border-primary focus:ring-2 focus:ring-primary/20"
+              className="h-14 w-full rounded-xl border border-border bg-card pl-14 pr-28 text-base text-ink outline-none placeholder:text-ink-muted focus:border-primary focus:ring-2 focus:ring-primary/20"
             />
             <button
               type="submit"
@@ -63,16 +63,16 @@ export default function SearchPage() {
 
           {loading ? (
             <div className="space-y-4" role="status" aria-label="Searching captures">
-              <div className="h-4 w-32 animate-pulse rounded bg-dde5ee" />
-              <div className="space-y-3 rounded-lg border border-b6c3d1 bg-card p-6">
-                <div className="h-4 w-full animate-pulse rounded bg-dde5ee" />
-                <div className="h-4 w-11/12 animate-pulse rounded bg-dde5ee" />
-                <div className="h-4 w-3/4 animate-pulse rounded bg-dde5ee" />
+              <div className="h-4 w-32 animate-pulse rounded bg-surface-muted" />
+              <div className="space-y-3 rounded-lg border border-border bg-card p-6">
+                <div className="h-4 w-full animate-pulse rounded bg-surface-muted" />
+                <div className="h-4 w-11/12 animate-pulse rounded bg-surface-muted" />
+                <div className="h-4 w-3/4 animate-pulse rounded bg-surface-muted" />
               </div>
             </div>
           ) : result ? (
             <div className="space-y-5">
-              <section className="rounded-lg border border-b6c3d1 bg-card p-5 shadow-sm sm:p-7" aria-label="Search answer">
+              <section className="rounded-lg border border-border bg-card p-5 shadow-sm sm:p-7" aria-label="Search answer">
                 <h1 className="mb-4 text-sm font-semibold uppercase text-ink-soft">Answer</h1>
                 <div className="text-sm text-ink">
                   <Markdown content={result.answer} />
@@ -87,7 +87,7 @@ export default function SearchPage() {
                       <Link
                         key={source.capture_id}
                         href={`/threads/${source.capture_id}`}
-                        className="max-w-full truncate rounded-md border border-b6c3d1 bg-card px-3 py-2 text-sm text-0f172a hover:border-0f766e hover:text-0f766e"
+                        className="max-w-full truncate rounded-md border border-border bg-card px-3 py-2 text-sm text-ink hover:border-primary hover:text-primary"
                       >
                         {source.title || 'Untitled capture'}
                       </Link>
@@ -100,10 +100,10 @@ export default function SearchPage() {
             </div>
           ) : !hasSearched ? (
             <div className="flex flex-1 flex-col items-center justify-center py-16 text-center">
-              <div className="mb-5 flex h-14 w-14 items-center justify-center rounded-xl border border-b6c3d1 bg-card text-0f766e">
+              <div className="mb-5 flex h-14 w-14 items-center justify-center rounded-xl border border-border bg-card text-primary">
                 <SearchIcon size={24} />
               </div>
-              <h1 className="text-xl font-semibold text-0f172a">Ready to search</h1>
+              <h1 className="text-xl font-semibold text-ink">Ready to search</h1>
             </div>
           ) : null}
         </section>
